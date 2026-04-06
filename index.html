@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aidan Colaco</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0e0c;
+      --surface: #191816;
+      --card: #201f1c;
+      --accent: #d4a853;
+      --accent2: #8fbf7a;
+      --text: #e8e3d9;
+      --muted: #7a7469;
+      --border: #2e2c28;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 3rem;
+      background: rgba(15,14,12,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 7rem 3rem 4rem;
+      gap: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -10%;
+      right: -5%;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(212,168,83,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-text { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 8vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.4s;
+    }
+
+    .hero-name span { color: var(--accent); }
+
+    .hero-bio {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 440px;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.6s;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.8s;
+    }
+
+    .tag {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.9rem;
+      border-radius: 2px;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+
+    .tag.accent { border-color: var(--accent); color: var(--accent); }
+    .tag.green { border-color: var(--accent2); color: var(--accent2); }
+
+    /* Hero visual panel */
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards 1s;
+    }
+
+    .big-initial {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(12rem, 20vw, 18rem);
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      user-select: none;
+      position: relative;
+    }
+
+    .big-initial::after {
+      content: 'AC';
+      position: absolute;
+      inset: 0;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(212,168,83,0.15);
+      transform: translate(4px, 4px);
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 2rem;
+      margin-top: 1rem;
+    }
+
+    .stat { border-left: 2px solid var(--accent); padding-left: 1rem; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* SECTION BASE */
+    section { padding: 6rem 3rem; }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1;
+      margin-bottom: 3rem;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 0 3rem;
+      width: calc(100% - 6rem);
+    }
+
+    /* SKILLS */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .skill-card {
+      background: var(--card);
+      padding: 2rem 1.5rem;
+      transition: background 0.2s;
+    }
+
+    .skill-card:hover { background: #252320; }
+
+    .skill-icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .skill-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+
+    .skill-desc { font-size: 0.8rem; color: var(--muted); }
+
+    /* PROJECT */
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: start;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .project-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .project-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.75rem;
+    }
+
+    .project-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .project-desc { color: var(--muted); font-size: 0.95rem; max-width: 600px; }
+
+    .project-badge {
+      background: rgba(212,168,83,0.1);
+      border: 1px solid rgba(212,168,83,0.3);
+      color: var(--accent);
+      padding: 0.5rem 1.2rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-radius: 2px;
+    }
+
+    /* ABOUT/HOBBIES */
+    .hobbies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .hobby-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .hobby-card:hover {
+      border-color: var(--accent2);
+      transform: translateY(-3px);
+    }
+
+    .hobby-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .hobby-name { font-size: 0.9rem; font-weight: 500; }
+
+    /* CONTACT */
+    .contact-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .contact-section .section-title { margin-bottom: 1rem; }
+
+    .contact-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-email {
+      display: inline-block;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .contact-email:hover { border-color: var(--accent); }
+
+    .cert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      border-radius: 2px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2rem;
+    }
+
+    .cert-badge span { color: #e04040; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; gap: 2rem; }
+      .hero-visual { display: none; }
+      section { padding: 4rem 1.5rem; }
+      .divider { margin: 0 1.5rem; width: calc(100% - 3rem); }
+      .project-card { grid-template-columns: 1fr; padding: 2rem; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Aidan Colaco</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-text">
+      <p class="hero-eyebrow">York University · Information Technology · Year 1</p>
+      <h1 class="hero-name">Aidan<br><span>Colaco</span></h1>
+      <p class="hero-bio">
+        First-year Bachelor of Information Technology student with a passion for building things — whether that's software, spreadsheets, or Muskoka chairs from scratch.
+      </p>
+      <div class="hero-tags">
+        <span class="tag accent">IT Student</span>
+        <span class="tag green">Certified in CPR</span>
+        <span class="tag">Excel Trained</span>
+        <span class="tag">Woodworker</span>
+        <span class="tag">Guitarist</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="big-initial">AC</div>
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-num">1st</div>
+          <div class="stat-label">Year of Study</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">1</div>
+          <div class="stat-label">Muskoka Chair Built</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Ambition</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="reveal">
+      <p class="section-label">What I Bring</p>
+      <h2 class="section-title">Skills & Credentials</h2>
+    </div>
+    <div class="skills-grid reveal">
+      <div class="skill-card">
+        <div class="skill-icon">📊</div>
+        <div class="skill-name">Microsoft Excel</div>
+        <div class="skill-desc">Trained in spreadsheets, data organization, and analysis tools.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">💼</div>
+        <div class="skill-name">Work Experience</div>
+        <div class="skill-desc">Professional background gained through hands-on roles.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🩺</div>
+        <div class="skill-name">CPR Certified</div>
+        <div class="skill-desc">Certified by the Canadian Red Cross in CPR & emergency response.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🪚</div>
+        <div class="skill-name">Woodworking</div>
+        <div class="skill-desc">Hands-on craftsmanship — from design to finished product.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🎓</div>
+        <div class="skill-name">IT Fundamentals</div>
+        <div class="skill-desc">Studying networks, systems, and technology at York University.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🤝</div>
+        <div class="skill-name">Communication</div>
+        <div class="skill-desc">Clear, reliable, and easy to work with in any environment.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="reveal">
+      <p class="section-label">What I've Built</p>
+      <h2 class="section-title">Projects</h2>
+    </div>
+    <div class="project-card reveal">
+      <div>
+        <p class="project-label">Woodworking · Completed &lt; 1 Year</p>
+        <h3 class="project-title">Muskoka Chair — Built From Scratch</h3>
+        <p class="project-desc">
+          Designed and constructed a full Muskoka chair entirely from scratch in woodshop. This project involved precise measurements, material selection, cutting, assembly, and finishing — all completed within less than a year. A testament to patience, craftsmanship, and seeing a vision through from start to finish.
+        </p>
+      </div>
+      <div class="project-badge">✓ Completed</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT / HOBBIES -->
+  <section id="about">
+    <div class="reveal">
+      <p class="section-label">Outside the Classroom</p>
+      <h2 class="section-title">Interests & Hobbies</h2>
+    </div>
+    <div class="hobbies-grid reveal">
+      <div class="hobby-card">
+        <div class="hobby-emoji">🪵</div>
+        <div class="hobby-name">Carpentry</div>
+      </div>
+      <div class="hobby-card">
+        <div class="hobby-emoji">🎸</div>
+        <div class="hobby-name">Guitar</div>
+      </div>
+      <div class="hobby-card">
+        <div class="hobby-emoji">🏋️</div>
+        <div class="hobby-name">Working Out</div>
+      </div>
+      <div class="hobby-card">
+        <div class="hobby-emoji">🦕</div>
+        <div class="hobby-name">Path of Titans</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <div class="reveal">
+      <p class="section-label">Get In Touch</p>
+      <h2 class="section-title">Let's Connect</h2>
+      <p class="contact-sub">Whether it's a project, opportunity, or just to say hi — my inbox is open.</p>
+      <a href="mailto:aidan.colaoc@gmail.com" class="contact-email">aidan.colaoc@gmail.com</a>
+      <br>
+      <div class="cert-badge">
+        <span>♥</span> CPR Certified · Canadian Red Cross
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2026 Aidan Colaco</span>
+    <span>York University · Bachelor of Information Technology</span>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
